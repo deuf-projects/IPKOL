@@ -1,0 +1,19 @@
+# Fichiers de test et de lancement local
+dev_launcher_test.ipynb
+flask_output.log
+
+# Python & Jupyter cache
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Environnement virtuel et variables locales
+.env
+.venv
+env/
+venv/
+
+# Système
+.DS_Store
