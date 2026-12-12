@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ipkol-soc-demo
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120
+    plan: free
+    envVars:
+      - key: BREACHDIR_API_KEY
+        sync: false
+      - key: LEAKCHECK_API_KEY
+        sync: false
+      - key: VIRUSTOTAL_API_KEY
+        sync: false   
+      - key: RAPIDAPI_KEY
+        sync: false
