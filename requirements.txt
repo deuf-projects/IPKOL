@@ -1,0 +1,7 @@
+flask>=3.0
+gunicorn>=21.2
+requests>=2.31
+dnspython>=2.6
+dnstwist>=20240809   
+python-dotenv
+osintverse
