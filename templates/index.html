@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPKOL SOC — Empreinte Numérique</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f1a;color:#e8e8f0;font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px}
+h1{color:#e94560;font-size:1.6em;margin-bottom:8px}
+.subtitle{color:#888;font-size:.9em;margin-bottom:32px}
+.card{background:#1a1a2e;border-radius:12px;padding:28px;width:100%;max-width:720px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
+input{width:100%;padding:14px 16px;border:1px solid #333;border-radius:8px;background:#0f0f1a;color:#e8e8f0;font-size:1em;margin-bottom:12px;outline:none}
+input:focus{border-color:#e94560}
+button{width:100%;padding:14px;border:none;border-radius:8px;background:#e94560;color:#fff;font-size:1em;font-weight:700;cursor:pointer;transition:background .2s}
+button:hover{background:#c73650}
+button:disabled{background:#555;cursor:not-allowed}
+.loader{display:none;text-align:center;padding:40px 0}
+.loader .spinner{width:40px;height:40px;border:3px solid #333;border-top-color:#e94560;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.results{display:none;width:100%;max-width:720px;margin-top:24px}
+.score-bar{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.score-card{background:#1a1a2e;border-radius:10px;padding:14px 18px;text-align:center;flex:1;min-width:100px}
+.score-card .n{font-size:2em;font-weight:900}
+.score-card .l{font-size:.7em;color:#888;text-transform:uppercase;margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th{background:#1a1a2e;padding:10px;text-align:left;font-size:.78em;text-transform:uppercase;color:#888}
+td{padding:10px;border-bottom:1px solid #1a1a2e;vertical-align:top;font-size:.9em}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.75em;font-weight:700}
+.badge.CRITIQUE{background:#dc2626;color:#fff}
+.badge.ELEVE{background:#f59e0b;color:#000}
+.badge.INFO{background:#3b82f6;color:#fff}
+.badge.OK{background:#16a34a;color:#fff}
+.badge.WARN{background:#6b7280;color:#fff}
+.badge.ERROR{background:#ef4444;color:#fff}
+.source-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.source-tag{background:#1a1a2e;padding:4px 10px;border-radius:6px;font-size:.75em;color:#888}
+footer{margin-top:40px;font-size:.7em;color:#555;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>🛡️ IPKOL SOC — Empreinte Numérique</h1>
+<p class="subtitle">Audit défensif gratuit · 8 sources · Usage pédagogique</p>
+
+<div class="card">
+  <input type="email" id="target" placeholder="email@votredomaine.fr" autocomplete="off">
+  <button id="btn" onclick="runScan()">Lancer l'audit</button>
+</div>
+
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <p>Scan en cours… (30 à 90 secondes)</p>
+  <p style="color:#666;font-size:.8em;margin-top:8px" id="loader-msg">Interrogation des sources…</p>
+</div>
+
+<div class="results" id="results">
+  <div class="score-bar" id="score-bar"></div>
+  <div class="source-tags" id="source-tags"></div>
+  <table>
+    <thead><tr><th>Niveau</th><th>Source</th><th>Constat</th><th>Detail</th><th>Action</th></tr></thead>
+    <tbody id="findings-body"></tbody>
+  </table>
+</div>
+
+<footer>IPKOL SOC · MIT · Usage défensif uniquement · Données non stockées</footer>
+
+<script>
+const msgs = ['BreachDirectory…','LeakCheck…','DNS SPF/DMARC…','crt.sh…','dnstwist…','VirusTotal…','HudsonRock…','Shodan InternetDB…'];
+let msgIdx = 0;
+let msgTimer;
+
+function runScan() {
+  const email = document.getElementById('target').value.trim();
+  if (!email) return alert('Saisir un email ou un domaine');
+
+  const btn = document.getElementById('btn');
+  const loader = document.getElementById('loader');
+  const results = document.getElementById('results');
+
+  btn.disabled = true;
+  loader.style.display = 'block';
+  results.style.display = 'none';
+  msgIdx = 0;
+  document.getElementById('loader-msg').textContent = msgs[0];
+  msgTimer = setInterval(() => {
+    msgIdx = (msgIdx + 1) % msgs.length;
+    document.getElementById('loader-msg').textContent = msgs[msgIdx];
+  }, 4000);
+
+  fetch('/api/scan', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({email})
+  })
+  .then(r => r.json())
+  .then(data => {
+    clearInterval(msgTimer);
+    loader.style.display = 'none';
+    btn.disabled = false;
+
+    if (data.error) { alert(data.error); return; }
+
+    // Score bar
+    const vc = data.score >= 50 ? '#dc2626' : data.score >= 20 ? '#f59e0b' : '#16a34a';
+    document.getElementById('score-bar').innerHTML = `
+      <div class="score-card"><div class="n" style="color:${vc}">${data.score}</div><div class="l">Score /100</div></div>
+      <div class="score-card"><div class="n" style="color:#dc2626">${data.counts.CRITIQUE}</div><div class="l">Critiques</div></div>
+      <div class="score-card"><div class="n" style="color:#f59e0b">${data.counts.ELEVE}</div><div class="l">Élevés</div></div>
+      <div class="score-card"><div class="n" style="color:#3b82f6">${data.counts.INFO}</div><div class="l">Infos</div></div>
+      <div class="score-card"><div class="n" style="color:${vc}">${data.verdict}</div><div class="l">Verdict</div></div>`;
+
+    // Source tags
+    document.getElementById('source-tags').innerHTML =
+      data.sources.map(s => `<span class="source-tag">${s.source}: ${s.status === 'done' ? s.count + ' findings' : s.status}</span>`).join('');
+
+    // Findings table
+    document.getElementById('findings-body').innerHTML = data.findings.map(f =>
+      `<tr>
+        <td><span class="badge ${f.level}">${f.level}</span></td>
+        <td>${f.source}</td>
+        <td>${f.title}</td>
+        <td style="color:#aaa;font-size:.82em">${(f.detail||'').slice(0,180)}</td>
+        <td style="color:#22c55e;font-size:.82em">${(f.action||'').slice(0,120)}</td>
+      </tr>`
+    ).join('');
+
+    results.style.display = 'block';
+    results.scrollIntoView({behavior:'smooth'});
+  })
+  .catch(err => {
+    clearInterval(msgTimer);
+    loader.style.display = 'none';
+    btn.disabled = false;
+    alert('Erreur réseau : ' + err);
+  });
+}
+
+// Enter key
+document.getElementById('target').addEventListener('keydown', e => { if (e.key === 'Enter') runScan(); });
+</script>
+</body>
+</html>   
