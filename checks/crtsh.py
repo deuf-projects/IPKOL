@@ -24,6 +24,17 @@ def check_crtsh(domain):
             timeout=(5, 30),  # (connect, read)
             headers={'User-Agent': 'IPKOL-SOC-Demo/1.0'}
         )
+        body = r.text.strip()
+
+        # ← Garde-fou : le serveur renvoie parfois une page HTML d'erreur
+        if r.status_code != 200 or not body.startswith('['):
+            findings.append({'level': 'WARN', 'source': 'crt.sh',
+                'title': f'Serveur indisponible (HTTP {r.status_code})',
+                'detail': 'Réponse non-JSON reçue — crt.sh surchargé.',
+                'action': 'Réessayer plus tard.'})
+            return findings
+
+        certs = r.json()
         # ... (logique de parsing identique)
         if r.status_code == 200 and r.text.strip().startswith('['):
             certs = r.json()
