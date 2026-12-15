@@ -5,7 +5,28 @@ import os
 import hashlib
 from pathlib import Path
 
+from config import OSINTVERSE_API_KEY
+
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 # ── Configuration ─────────────────────────────────────────────
+# Sandbox (test) ou Live (production)
+# Changez OSINTVERSE_MODE via env var : "sandbox" ou "live"
+OSINTVERSE_MODE = os.environ.get("OSINTVERSE_MODE", "sandbox")
+OSINTVERSE_API_KEY = os.environ.get("OSINTVERSE_API_KEY", "")
+
+if OSINTVERSE_MODE == "sandbox":
+    _BASE_URL = "https://osintverse.com/api/sandbox"
+    _API_KEY = "ov_sandbox"
+else:
+    _BASE_URL = "https://apiv1.osintverse.com"
+    _API_KEY = OSINTVERSE_API_KEY  # doit être défini
+
+
+
 CACHE_FILE = Path(__file__).parent / ".osintverse_cache.json"
 CACHE_TTL = 7 * 24 * 3600       # 7 jours (secondes)
 CACHE_MAX_ENTRIES = 500          # limite de taille (anti-bloat)
@@ -75,6 +96,7 @@ def purge_expired_only():
     _purge_expired(cache)
     if len(cache) != before:
         _save_cache(cache)
+
 
 
 # ── Fonction principale ───────────────────────────────────────
