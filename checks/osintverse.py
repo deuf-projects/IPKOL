@@ -5,6 +5,9 @@ import os
 import hashlib
 from pathlib import Path
 
+from config import OSINTVERSE_API_KEY
+from logger import logger
+
 # ── Configuration ─────────────────────────────────────────────
 CACHE_FILE = Path(__file__).parent / ".osintverse_cache.json"
 CACHE_TTL = 7 * 24 * 3600       # 7 jours (secondes)
