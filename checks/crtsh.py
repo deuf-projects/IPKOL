@@ -1,15 +1,30 @@
-# ─── Check 4 : crt.sh ───
+
 import requests
-import dns.resolver
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+def _build_session():
+    session = requests.Session()
+    retry = Retry(
+        total=4,
+        backoff_factor=1.0,          # 1s, 2s, 4s, 8s entre tentatives
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],     # GET est idempotent → retry sûr
+        respect_retry_after_header=True,
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    return session
 
 def check_crtsh(domain):
     findings = []
     try:
-        r = requests.get(
+        r = _build_session().get(
             f'https://crt.sh/?q=%.{domain}&output=json',
-            timeout=15,
+            timeout=(5, 30),  # (connect, read)
             headers={'User-Agent': 'IPKOL-SOC-Demo/1.0'}
         )
+        # ... (logique de parsing identique)
         if r.status_code == 200 and r.text.strip().startswith('['):
             certs = r.json()
             subs = set()
@@ -38,7 +53,8 @@ def check_crtsh(domain):
         else:
             findings.append({'level': 'WARN', 'source': 'crt.sh',
                 'title': f'Reponse {r.status_code}', 'detail': '', 'action': ''})
+            
     except Exception as e:
         findings.append({'level': 'ERROR', 'source': 'crt.sh',
-            'title': 'Erreur', 'detail': str(e), 'action': ''})
-    return findings
+            'title': 'Erreur après retries', 'detail': str(e), 'action': ''})
+    return findings   
