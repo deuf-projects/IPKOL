@@ -5,6 +5,7 @@ Licence MIT
 """
 
 # ── Checks - Librairies  ──
+from checks.osintverse import check_osintverse
 from checks.xposedornot import check_xon
 from checks.breachdirectory import check_bd, dehash_bd
 from checks.virustotal import check_virustotal
@@ -89,6 +90,12 @@ def run_scan(email, domain):
     results_meta.append({'source': 'Shodan', 'status': 'done',
                          'count': len(shodan_findings)})
 
+        # 9. OSINTverse / DeHashed
+    ov_findings = check_osintverse(email)
+    findings.extend(ov_findings)
+    results_meta.append({'source': 'OSINTverse/DeHashed', 'status': 'done',
+                         'count': len(ov_findings)})
+
     # Score
     critiques = [f for f in findings if f['level'] == 'CRITIQUE']
     eleves    = [f for f in findings if f['level'] == 'ELEVE']
@@ -142,7 +149,7 @@ def api_scan():
 
 @app.route("/health")
 def health():
-    return {"status": "ok"}   
+    return {"status": "ok"}
 
 @app.route("/api/scan/email", methods=["POST"])
 def scan_email():
@@ -150,7 +157,7 @@ def scan_email():
     if not email:
         return jsonify({"error": "email requis"}), 400
     level, detail = check_xon(email)
-    return jsonify({"level": level, "detail": detail})   
+    return jsonify({"level": level, "detail": detail})
 
 # ─── Dev ───
 if __name__ == '__main__':
