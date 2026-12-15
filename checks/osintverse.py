@@ -143,7 +143,7 @@ def check_osintverse(email: str) -> list:
             elif pw_hash:
                 level, title = "ELEVE", f"Hash de mot de passe trouvé dans '{db}'"
             else:
-                level, title = "INFO", f"PII exposée dans '{db}'
+                level, title = "INFO", f"PII exposée dans '{db}'"
 
             detail = f"Base: {db} | Fuite: {leak_date}"
             if phone: detail += f" | Tél: {phone}"
