@@ -6,9 +6,27 @@ import hashlib
 from pathlib import Path
 
 from config import OSINTVERSE_API_KEY
-from logger import logger
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 # ── Configuration ─────────────────────────────────────────────
+# Sandbox (test) ou Live (production)
+# Changez OSINTVERSE_MODE via env var : "sandbox" ou "live"
+OSINTVERSE_MODE = os.environ.get("OSINTVERSE_MODE", "sandbox")
+OSINTVERSE_API_KEY = os.environ.get("OSINTVERSE_API_KEY", "")
+
+if OSINTVERSE_MODE == "sandbox":
+    _BASE_URL = "https://osintverse.com/api/sandbox"
+    _API_KEY = "ov_sandbox"
+else:
+    _BASE_URL = "https://apiv1.osintverse.com"
+    _API_KEY = OSINTVERSE_API_KEY  # doit être défini
+
+
+
 CACHE_FILE = Path(__file__).parent / ".osintverse_cache.json"
 CACHE_TTL = 7 * 24 * 3600       # 7 jours (secondes)
 CACHE_MAX_ENTRIES = 500          # limite de taille (anti-bloat)
@@ -80,6 +98,7 @@ def purge_expired_only():
         _save_cache(cache)
 
 
+
 # ── Fonction principale ───────────────────────────────────────
 def check_osintverse(email: str) -> list:
     """
@@ -107,7 +126,7 @@ def check_osintverse(email: str) -> list:
         return findings
 
     try:
-        client = OSINTverse(api_key=OSINTVERSE_API_KEY, base_url=_BASE_URL, timeout=60)
+        client = OSINTverse(api_key=_API_KEY, base_url=_BASE_URL, timeout=60)
         search = client.search.create(
             provider="dehashed",
             input_type="email",
