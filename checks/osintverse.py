@@ -104,7 +104,7 @@ def check_osintverse(email: str) -> list:
         return findings
 
     try:
-        client = OSINTverse(api_key=_API_KEY, base_url=_BASE_URL, timeout=60)
+        client = OSINTverse(api_key=OSINTVERSE_API_KEY, base_url=_BASE_URL, timeout=60)
         search = client.search.create(
             provider="dehashed",
             input_type="email",
