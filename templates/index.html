@@ -108,13 +108,9 @@ function runScan() {
       <div class="score-card"><div class="n" style="color:#dc2626">${data.counts.CRITIQUE}</div><div class="l">Critiques</div></div>
       <div class="score-card"><div class="n" style="color:#f59e0b">${data.counts.ELEVE}</div><div class="l">Élevés</div></div>
       <div class="score-card"><div class="n" style="color:#3b82f6">${data.counts.INFO}</div><div class="l">Infos</div></div>
-      
-<div class="score-card">
-  <div class="n" style="color:${vc}; min-width: 120px; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">
-    ${data.verdict}
-  </div>
-  <div class="l">Verdict</div>
-</div>;
+      <div class="score-card"><div class="n" style="color:${vc}; min-width: 120px; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">${data.verdict}</div><div class="l">Verdict</div></div>
+`;
+
 
     // Source tags
     document.getElementById('source-tags').innerHTML =
