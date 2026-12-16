@@ -1,1 +1,1 @@
-add cache and exponential backof functions
+add OSINTSERV_API_KEY & live MODE from config only & verdict css auto

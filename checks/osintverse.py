@@ -5,7 +5,9 @@ import os
 import hashlib
 from pathlib import Path
 
-from config import OSINTVERSE_API_KEY
+from config import OSINTVERSE_API_KEY, OSINTVERSE_MODE
+
+if OSINTVERSE_MODE == "sandbox":
 
 import logging
 
@@ -15,8 +17,8 @@ logger = logging.getLogger(__name__)
 # ── Configuration ─────────────────────────────────────────────
 # Sandbox (test) ou Live (production)
 # Changez OSINTVERSE_MODE via env var : "sandbox" ou "live"
-OSINTVERSE_MODE = os.environ.get("OSINTVERSE_MODE", "sandbox")
-OSINTVERSE_API_KEY = os.environ.get("OSINTVERSE_API_KEY", "")
+#OSINTVERSE_MODE = os.environ.get("OSINTVERSE_MODE", "sandbox")
+#OSINTVERSE_API_KEY = os.environ.get("OSINTVERSE_API_KEY", "")
 
 if OSINTVERSE_MODE == "sandbox":
     _BASE_URL = "https://osintverse.com/api/sandbox"
