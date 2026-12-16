@@ -7,8 +7,6 @@ from pathlib import Path
 
 from config import OSINTVERSE_API_KEY, OSINTVERSE_MODE
 
-if OSINTVERSE_MODE == "sandbox":
-
 import logging
 
 logger = logging.getLogger(__name__)
